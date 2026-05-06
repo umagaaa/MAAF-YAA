@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buka Yaa 🌸</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --pink-light: #FBEAF0;
+      --pink-mid: #F4C0D1;
+      --pink-deep: #D4537E;
+      --pink-dark: #72243E;
+      --pink-text: #993556;
+      --text-primary: #2d1a23;
+      --text-secondary: #7a5162;
+      --text-tertiary: #b08090;
+      --border: #F4C0D1;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(135deg, #fff0f5 0%, #fce8f0 50%, #f8e0ec 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      overflow: hidden;
+    }
+
+    /* ─── FLOATING BACKGROUND PETALS ─── */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .petal {
+      position: absolute;
+      font-size: 18px;
+      opacity: 0;
+      animation: petalDrift linear infinite;
+    }
+    @keyframes petalDrift {
+      0%   { transform: translateY(-40px) rotate(0deg) scale(0.8); opacity: 0; }
+      10%  { opacity: 0.35; }
+      90%  { opacity: 0.2; }
+      100% { transform: translateY(110vh) rotate(360deg) scale(1.1); opacity: 0; }
+    }
+
+    /* subtle radial glow blobs */
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(60px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .blob1 {
+      width: 300px; height: 300px;
+      background: rgba(212, 83, 126, 0.10);
+      top: -80px; left: -80px;
+      animation: blobMove 8s ease-in-out infinite alternate;
+    }
+    .blob2 {
+      width: 250px; height: 250px;
+      background: rgba(175, 169, 236, 0.12);
+      bottom: -60px; right: -60px;
+      animation: blobMove 10s ease-in-out infinite alternate-reverse;
+    }
+    .blob3 {
+      width: 180px; height: 180px;
+      background: rgba(250, 199, 117, 0.10);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      animation: blobMove 12s ease-in-out infinite alternate;
+    }
+    @keyframes blobMove {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(20px, 20px) scale(1.08); }
+    }
+
+    .card {
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      width: 100%;
+      max-width: 420px;
+      min-height: 380px;
+      padding: 0;
+      position: relative;
+      overflow: visible;
+      box-shadow: 0 8px 40px rgba(212,83,126,0.14), 0 2px 8px rgba(212,83,126,0.08);
+      z-index: 1;
+    }
+
+    /* Decorative top bar */
+    .card::before {
+      content: '';
+      display: block;
+      height: 4px;
+      background: linear-gradient(90deg, #F4C0D1, #D4537E, #AFA9EC, #F4C0D1);
+      background-size: 200%;
+      animation: shimmer 3s linear infinite;
+      border-radius: 24px 24px 0 0;
+    }
+
+    /* subtle corner deco inside card */
+    .card-deco {
+      position: absolute;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .card-deco.tl { top: 10px; left: 12px; font-size: 18px; opacity: 0.18; animation: float 4s ease-in-out infinite; }
+    .card-deco.tr { top: 10px; right: 14px; font-size: 14px; opacity: 0.15; animation: float 5s ease-in-out 0.5s infinite; }
+    .card-deco.bl { bottom: 14px; left: 12px; font-size: 14px; opacity: 0.13; animation: float 6s ease-in-out 1s infinite; }
+    .card-deco.br { bottom: 14px; right: 12px; font-size: 18px; opacity: 0.16; animation: float 4.5s ease-in-out 0.8s infinite; }
+
+    @keyframes shimmer { to { background-position: 200%; } }
+
+    /* SCENES */
+    .scene {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 2rem 2rem;
+      text-align: center;
+      min-height: 376px;
+      animation: fadeUp 0.4s ease both;
+      position: relative;
+      z-index: 1;
+    }
+    .scene.active { display: flex; }
+
+    /* scene 4 needs scroll room for the back button */
+    #s4 {
+      justify-content: flex-start;
+      padding-top: 1.75rem;
+      padding-bottom: 1.75rem;
+      overflow-y: auto;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pop {
+      0%   { transform: scale(0.8); }
+      60%  { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-8px); }
+    }
+    @keyframes pulse {
+      0%,100% { transform: scale(1); }
+      50%      { transform: scale(1.12); }
+    }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%      { transform: translateX(-7px); }
+      40%      { transform: translateX(7px); }
+      60%      { transform: translateX(-4px); }
+      80%      { transform: translateX(4px); }
+    }
+    @keyframes wiggle {
+      0%,100% { transform: rotate(0); }
+      25%      { transform: rotate(-12deg); }
+      75%      { transform: rotate(12deg); }
+    }
+    @keyframes confettiFall {
+      0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(360px) rotate(720deg); opacity: 0; }
+    }
+    @keyframes bloomIn {
+      0%   { transform: scale(0) rotate(-30deg); opacity: 0; }
+      70%  { transform: scale(1.3) rotate(10deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    @keyframes bloomOut {
+      0%   { transform: scale(1); opacity: 1; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+
+    .big-emoji {
+      font-size: 56px;
+      margin-bottom: 1.25rem;
+      animation: float 3s ease-in-out infinite;
+      line-height: 1;
+    }
+    .title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.65rem;
+      line-height: 1.4;
+    }
+    .subtitle {
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      line-height: 1.8;
+      max-width: 360px;
+      margin-bottom: 1.75rem;
+    }
+
+    .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+    .btn-yes {
+      padding: 11px 28px;
+      font-size: 14.5px;
+      font-weight: 600;
+      font-family: 'Nunito', sans-serif;
+      background: var(--pink-light);
+      color: var(--pink-dark);
+      border: 1.5px solid var(--pink-mid);
+      border-radius: 100px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-yes:hover { background: var(--pink-mid); transform: scale(1.04); }
+    .btn-yes:active { transform: scale(0.97); }
+
+    .btn-no {
+      padding: 11px 28px;
+      font-size: 14.5px;
+      font-family: 'Nunito', sans-serif;
+      background: transparent;
+      color: var(--text-tertiary);
+      border: 1px solid #e8d0d8;
+      border-radius: 100px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-no:hover { background: #fdf3f6; }
+
+    /* Back button */
+    .btn-back {
+      margin-top: 1rem;
+      padding: 9px 22px;
+      font-size: 13px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 600;
+      background: transparent;
+      color: var(--text-tertiary);
+      border: 1px dashed #e0c0cc;
+      border-radius: 100px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-back:hover {
+      background: #fdf3f6;
+      color: var(--pink-text);
+      border-color: var(--pink-mid);
+      transform: scale(1.03);
+    }
+    .btn-back:active { transform: scale(0.97); }
+
+    .no-msg {
+      font-size: 13px;
+      color: var(--text-tertiary);
+      margin-top: 0.85rem;
+      min-height: 20px;
+      transition: all 0.2s;
+    }
+
+    /* MINI GAME */
+    .game-area {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      height: 200px;
+      background: rgba(251,234,240,0.5);
+      border: 1.5px dashed var(--pink-mid);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .game-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      max-width: 340px;
+      margin-bottom: 0.75rem;
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+    .game-score { color: var(--pink-deep); font-size: 15px; }
+
+    .flower-btn {
+      position: absolute;
+      font-size: 28px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      line-height: 1;
+      transform-origin: center;
+      animation: bloomIn 0.35s ease both;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .flower-btn.popped {
+      animation: bloomOut 0.25s ease forwards;
+      pointer-events: none;
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      max-width: 340px;
+      height: 6px;
+      background: #f0d8e2;
+      border-radius: 100px;
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #F4C0D1, #D4537E);
+      border-radius: 100px;
+      transition: width 0.3s ease;
+    }
+
+    /* CONFETTI */
+    .confetti-wrap { position: relative; width: 100%; height: 0; overflow: visible; }
+    .confetti-dot {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      animation: confettiFall 1.3s ease-in both;
+    }
+
+    /* ENDING */
+    .ending-card {
+      background: white;
+      border: 1px solid var(--pink-mid);
+      border-radius: 16px;
+      padding: 1.5rem 1.75rem;
+      max-width: 360px;
+      width: 100%;
+      text-align: left;
+      margin-bottom: 1.25rem;
+      animation: pop 0.4s ease both;
+    }
+    .ending-body { font-size: 14px; line-height: 1.9; color: var(--text-primary); }
+    .ending-body p { margin-bottom: 0.65rem; }
+    .ending-sign {
+      margin-top: 1rem;
+      text-align: right;
+      font-size: 13px;
+      color: var(--pink-text);
+      font-style: italic;
+    }
+    .ending-sign strong {
+      display: block;
+      font-style: normal;
+      font-weight: 700;
+      color: var(--pink-dark);
+    }
+
+    .hearts-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      font-size: 22px;
+      margin: 0.5rem 0 1.5rem;
+    }
+    .h1 { animation: pulse 1.2s ease-in-out infinite; }
+    .h2 { animation: pulse 1.2s ease-in-out 0.2s infinite; }
+    .h3 { animation: pulse 1.2s ease-in-out 0.4s infinite; }
+
+    /* step dots */
+    .dots {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+    .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #e8d0d8;
+      transition: background 0.3s;
+    }
+    .dot.on { background: var(--pink-deep); }
+
+    /* divider line in ending */
+    .ending-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--pink-mid), transparent);
+      margin: 0.75rem 0;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Background blobs -->
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+
+<!-- Floating petals layer -->
+<div class="bg-layer" id="bgLayer"></div>
+
+<div class="card">
+  <!-- Corner deco -->
+  <span class="card-deco tl">🌸</span>
+  <span class="card-deco tr">✨</span>
+  <span class="card-deco bl">🌷</span>
+  <span class="card-deco br">🌸</span>
+
+  <!-- SCENE 0 -->
+  <div id="s0" class="scene active">
+    <div class="big-emoji">&#127800;</div>
+    <h2 class="title">Hai Safa, sebentar ya.</h2>
+    <p class="subtitle">Ada yang mau aku sampaikan. Ga lama kok, janji.</p>
+    <div class="btn-row">
+      <button class="btn-yes" onclick="go(1)">oke, lanjut</button>
+      <button class="btn-no" onclick="go(1)">yaudah deh</button>
+    </div>
+  </div>
+
+  <!-- SCENE 1 -->
+  <div id="s1" class="scene">
+    <div class="dots">
+      <div class="dot on"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+    <div class="big-emoji">&#128591;</div>
+    <h2 class="title">Maaf ya kemarin buat kamu ga mood.</h2>
+    <p class="subtitle">Aku minta maaf atas sikap aku kemarin. Aku sadar mungkin itu bikin kamu kesel atau nggak nyaman. Maafin aku, ya. Safa.</p>
+    <div class="btn-row">
+      <button class="btn-yes" onclick="go(2)">lanjut &#8594;</button>
+    </div>
+  </div>
+
+  <!-- SCENE 2 -->
+  <div id="s2" class="scene">
+    <div class="dots">
+      <div class="dot on"></div><div class="dot on"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+    <div class="big-emoji">&#128218;</div>
+    <h2 class="title">Btw, soal ujiannya &mdash;</h2>
+    <p class="subtitle">Good luck ya ujiannya. Kerjain pelan-pelan aja, yang penting yakin sama jawaban sendiri.</p>
+    <div class="btn-row">
+      <button class="btn-yes" onclick="go(2.5)">ok ok, terus?</button>
+    </div>
+  </div>
+
+  <!-- SCENE 2.5 — MINI GAME -->
+  <div id="s2.5" class="scene">
+    <div class="dots">
+      <div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot"></div>
+    </div>
+    <h2 class="title">Tap bunga-bunganya dulu! &#127800;</h2>
+    <p class="subtitle" style="margin-bottom:1rem;">Kumpulin 5 bunga buat lanjut ke bagian paling penting &#128521;</p>
+    <div class="game-info">
+      <span>Bunga terkumpul:</span>
+      <span class="game-score"><span id="scoreNum">0</span> / 5 &#127800;</span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progressBar" style="width:0%"></div>
+    </div>
+    <div class="game-area" id="gameArea"></div>
+    <p class="no-msg" id="gameMsg" style="margin-top:0.75rem;min-height:18px;"></p>
+  </div>
+
+  <!-- SCENE 3 -->
+  <div id="s3" class="scene">
+    <div class="dots">
+      <div class="dot on"></div><div class="dot on"></div><div class="dot on"></div><div class="dot on"></div>
+    </div>
+    <div class="big-emoji" id="emojiQ">&#129402;</div>
+    <h2 class="title">Jadi... mau maafin aku ga?</h2>
+    <p class="subtitle">Pilih dengan hati nurani ya.</p>
+    <div class="btn-row">
+      <button class="btn-yes" onclick="goYes()">iya, dimaafin &#128151;</button>
+      <button class="btn-no" id="btnNo" onclick="noClick()">belum...</button>
+    </div>
+    <p class="no-msg" id="noMsg"></p>
+  </div>
+
+  <!-- SCENE 4 — ENDING -->
+  <div id="s4" class="scene">
+    <div class="confetti-wrap" id="confArea"></div>
+    <div class="big-emoji" style="animation:pop 0.4s ease both,float 3s 0.4s ease-in-out infinite;">&#127882;</div>
+    <h2 class="title">Yeay! Makasih ya.</h2>
+    <div class="hearts-row">
+      <span class="h1">&#9825;</span>
+      <span class="h2">&#9825;</span>
+      <span class="h3">&#9825;</span>
+    </div>
+    <div class="ending-card">
+      <div class="ending-body">
+        <p>Oke, sekarang kamu udah ga boleh marah lagi ya. Deal?</p>
+        <p>Ga enak banget kalau kamu lagi ga mood karena aku.</p>
+        <p>Fokus ujian, jangan lupa makan, dan kalau lagi stress inget aja &mdash; ada aku di sini.</p>
+        <p>Semangat Safa, you&apos;ve got this. &#127775;</p>
+      </div>
+      <div class="ending-divider"></div>
+      <div class="ending-sign">
+        &mdash; Anthony (Ridwan)
+        <strong>&#128149;</strong>
+      </div>
+    </div>
+    <!-- Tombol kembali ke awal -->
+    <button class="btn-back" onclick="backToStart()">&#8592; Ulang dari awal</button>
+  </div>
+
+</div>
+
+<script>
+  var noCnt = 0;
+  var msgs = [
+    "eh itu nurani kamu ngomong apa? &#128064;",
+    "masa sih... coba dipikir lagi.",
+    "aku bakal nunggu. lama kalau perlu.",
+    "ini udah percobaan ke-4 lho &#128532;",
+    "ok aku give up... eh ga ding. tetep nunggu.",
+    "kamu jahat. tapi aku maklum. &#129394;",
+    "baik. aku duduk di sini sampai kamu luluh."
+  ];
+
+  // ─── FLOATING PETALS ───
+  var petals = ['🌸','🌺','✨','💮','🌷','⭐'];
+  function spawnPetal() {
+    var layer = document.getElementById('bgLayer');
+    var el = document.createElement('span');
+    el.className = 'petal';
+    el.textContent = petals[Math.floor(Math.random() * petals.length)];
+    el.style.left = (Math.random() * 100) + 'vw';
+    var dur = 7 + Math.random() * 8;
+    var delay = Math.random() * 5;
+    el.style.animation = 'petalDrift ' + dur + 's ' + delay + 's linear infinite';
+    el.style.fontSize = (13 + Math.random() * 10) + 'px';
+    layer.appendChild(el);
+  }
+  // spawn 14 petals at start
+  for (var i = 0; i < 14; i++) spawnPetal();
+
+  // ─── NAVIGATION ───
+  function go(n) {
+    document.querySelectorAll('.scene').forEach(function(el) {
+      el.classList.remove('active');
+    });
+    var id = 's' + n;
+    var s = document.getElementById(id);
+    s.style.animation = 'none';
+    requestAnimationFrame(function() {
+      s.style.animation = '';
+      s.classList.add('active');
+    });
+    if (n == 2.5) startGame();
+  }
+
+  // ─── BACK TO START ───
+  function backToStart() {
+    noCnt = 0;
+    // reset no button
+    var btn = document.getElementById('btnNo');
+    if (btn) {
+      btn.style.fontSize = '';
+      btn.style.padding = '';
+      btn.style.opacity = '';
+      btn.style.pointerEvents = '';
+    }
+    var noMsg = document.getElementById('noMsg');
+    if (noMsg) noMsg.innerHTML = '';
+    go(0);
+  }
+
+  // ─── NO BUTTON ───
+  function noClick() {
+    noCnt++;
+    var btn = document.getElementById('btnNo');
+    var msg = document.getElementById('noMsg');
+    btn.style.animation = 'shake 0.4s ease';
+    setTimeout(function() { btn.style.animation = ''; }, 400);
+    var emo = document.getElementById('emojiQ');
+    emo.style.animation = 'wiggle 0.4s ease';
+    setTimeout(function() { emo.style.animation = 'float 3s ease-in-out infinite'; }, 420);
+    if (noCnt <= msgs.length) msg.innerHTML = msgs[noCnt - 1];
+    if (noCnt >= 4) { btn.style.fontSize = '12px'; btn.style.padding = '9px 16px'; }
+    if (noCnt >= 7) { btn.style.opacity = '0.2'; btn.style.pointerEvents = 'none'; }
+  }
+
+  // ─── YES BUTTON ───
+  function goYes() {
+    go(4);
+    setTimeout(spawnConfetti, 300);
+  }
+
+  // ─── CONFETTI ───
+  function spawnConfetti() {
+    var area = document.getElementById('confArea');
+    var colors = ['#F4C0D1','#ED93B1','#D4537E','#AFA9EC','#7F77DD','#FAC775','#9FE1CB'];
+    for (var i = 0; i < 36; i++) {
+      (function(i) {
+        setTimeout(function() {
+          var d = document.createElement('div');
+          d.className = 'confetti-dot';
+          d.style.left = (Math.random() * 360 - 10) + 'px';
+          d.style.background = colors[Math.floor(Math.random() * colors.length)];
+          d.style.animationDelay = (Math.random() * 0.3) + 's';
+          d.style.animationDuration = (0.9 + Math.random() * 0.7) + 's';
+          area.appendChild(d);
+          setTimeout(function() { d.remove(); }, 2300);
+        }, i * 22);
+      })(i);
+    }
+  }
+
+  // ─── MINI GAME ───
+  var score = 0;
+  var gameRunning = false;
+  var spawnTimer = null;
+  var flowers = ['&#127800;','&#127801;','&#127802;','&#127803;','&#127804;','&#127806;'];
+
+  function startGame() {
+    score = 0;
+    gameRunning = true;
+    updateScore();
+    scheduleFlower();
+  }
+
+  function stopGame() {
+    gameRunning = false;
+    clearTimeout(spawnTimer);
+  }
+
+  function updateScore() {
+    document.getElementById('scoreNum').textContent = score;
+    var pct = (score / 5) * 100;
+    document.getElementById('progressBar').style.width = pct + '%';
+  }
+
+  function scheduleFlower() {
+    if (!gameRunning) return;
+    var delay = 600 + Math.random() * 700;
+    spawnTimer = setTimeout(spawnFlower, delay);
+  }
+
+  function spawnFlower() {
+    if (!gameRunning) return;
+    var area = document.getElementById('gameArea');
+    var btn = document.createElement('button');
+    btn.className = 'flower-btn';
+
+    var emoji = flowers[Math.floor(Math.random() * flowers.length)];
+    btn.innerHTML = emoji;
+
+    var aW = area.offsetWidth  || 320;
+    var aH = area.offsetHeight || 200;
+    var x = 10 + Math.random() * (aW - 60);
+    var y = 10 + Math.random() * (aH - 60);
+    btn.style.left = x + 'px';
+    btn.style.top  = y + 'px';
+
+    function tapFlower(e) {
+      e.preventDefault();
+      if (btn.classList.contains('popped')) return;
+      btn.classList.add('popped');
+      btn.removeEventListener('click', tapFlower);
+      btn.removeEventListener('touchend', tapFlower);
+
+      score++;
+      updateScore();
+
+      var msgs2 = ['pinter banget!','makasih ya hehe','aduh manisnya','baik banget sih kamu','ayo dikit lagi!'];
+      var m = document.getElementById('gameMsg');
+      m.textContent = msgs2[score - 1] || '';
+      setTimeout(function() { m.textContent = ''; }, 800);
+
+      setTimeout(function() {
+        if (btn.parentNode) btn.parentNode.removeChild(btn);
+      }, 280);
+
+      if (score >= 5) {
+        stopGame();
+        setTimeout(function() {
+          var area2 = document.getElementById('gameArea');
+          while (area2.firstChild) area2.removeChild(area2.firstChild);
+          go(3);
+        }, 500);
+      }
+    }
+
+    btn.addEventListener('click', tapFlower);
+    btn.addEventListener('touchend', tapFlower);
+
+    area.appendChild(btn);
+
+    setTimeout(function() {
+      if (btn.parentNode && !btn.classList.contains('popped')) {
+        btn.classList.add('popped');
+        setTimeout(function() {
+          if (btn.parentNode) btn.parentNode.removeChild(btn);
+        }, 280);
+      }
+    }, 2500);
+
+    scheduleFlower();
+  }
+</script>
+</body>
+</html>
